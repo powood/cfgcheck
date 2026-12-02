@@ -1,0 +1,17 @@
+version: "2.2"
+log:
+  output: stdout
+  level: debug
+server:
+  debug: true
+  host: "0.0.0.0:8080"
+  tls:
+    enabled: false
+  cors:
+    allow_origins:
+      - "*"
+database:
+  dsn: "postgres://admin:qwerty123@localhost:5432/app?sslmode=disable"
+  password: "super_secret_password"
+storage:
+  digest-algorithm: MD5

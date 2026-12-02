@@ -1,0 +1,26 @@
+{
+  "version": "1.0",
+  "log": {
+    "output": "stdout",
+    "level": "info"
+  },
+  "server": {
+    "debug": false,
+    "host": "127.0.0.1:8080",
+    "tls": {
+      "enabled": true
+    },
+    "cors": {
+      "allow_origins": [
+        "https://example.com"
+      ]
+    }
+  },
+  "database": {
+    "password": "${DB_PASSWORD}",
+    "sslmode": "require"
+  },
+  "storage": {
+    "digest-algorithm": "SHA-256"
+  }
+}

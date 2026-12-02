@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package cfgcheck.v1;
+
+option go_package = "github.com/powood/cfgcheck/api/gen/cfgcheck/v1;cfgcheckv1";
+
+service AnalyzerService {
+  rpc Analyze(AnalyzeRequest) returns (AnalyzeResponse);
+}
+
+message AnalyzeRequest {
+  bytes content = 1;
+  string format = 2;
+}
+
+message Finding {
+  string severity = 1;
+  string rule = 2;
+  string path = 3;
+  string message = 4;
+  string recommendation = 5;
+}
+
+message AnalyzeResponse {
+  repeated Finding findings = 1;
+}

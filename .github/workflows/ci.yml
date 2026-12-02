@@ -1,0 +1,59 @@
+name: Go CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Format, Vet, Test & E2E
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Check formatting (gofmt)
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "Unformatted files:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: Check go.mod is tidy
+        run: |
+          go mod tidy
+          git diff --exit-code go.mod go.sum
+
+      - name: Run go vet
+        run: go vet ./...
+
+      - name: Run unit & integration tests with race detector
+        run: go test -v -race -cover ./...
+
+      - name: Build binary and run CLI smoke checks
+        run: |
+          go build -o /tmp/cfgcheck ./cmd/cfgcheck
+          /tmp/cfgcheck testdata/secure.json
+          /tmp/cfgcheck testdata/insecure.yaml -s
+          set +e
+          /tmp/cfgcheck testdata/insecure.yaml
+          code=$?
+          set -e
+          if [ "$code" -ne 1 ]; then
+            echo "Expected exit code 1 for insecure.yaml, got $code"
+            exit 1
+          fi
